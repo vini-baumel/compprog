@@ -1,0 +1,2 @@
+comp() { g++ -Wall -Wextra -Wshadow $1 -o main; }
+dbg() { g++ -Wall -Wextra -Wshadow -DDBG -g -fsanitize=address,undefined -D_GLIBCXX_DEBUG $1 -o main; }
