@@ -9,8 +9,8 @@ using namespace std;
 #define qfr(i,a,b) for(int i = (a); i < (b); i++)
 #define fea(x,v) for(auto x:(v))
 
-#ifdef LOCAL
-#define dbg(s,x) cout << s << " = "; x; cout el
+#ifdef DBG
+#define dbg(s,x) cout << s es; x; cout el
 #else
 #define dbg(s,x)
 #endif
