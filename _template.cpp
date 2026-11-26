@@ -10,7 +10,7 @@ using namespace std;
 #define fea(x,v) for(auto x:(v))
 
 #ifdef DBG
-#define dbg(s,x) cout << s es; x; cout el
+#define dbg(s,x) cerr << s; x; cerr el
 #else
 #define dbg(s,x)
 #endif
