@@ -11,6 +11,17 @@ if [ -z "$GXX" ]; then
   exit 1
 fi
 
+# Use C++23. Older g++ (before 11) only knows it as c++2b; fall back if needed.
+STD="c++23"
+if ! echo 'int main(){}' | "$GXX" -std=c++23 -x c++ - -o /dev/null 2>/dev/null; then
+  if echo 'int main(){}' | "$GXX" -std=c++2b -x c++ - -o /dev/null 2>/dev/null; then
+    STD="c++2b"
+  else
+    STD="c++20"
+    echo "WARNING: this g++ doesn't support C++23. Using C++20 instead."
+  fi
+fi
+
 # Pick a debugger: gdb, then lldb, then a home-folder gdb (micromamba install)
 if [ -n "$GDB" ]; then
   MIMODE="gdb";  DBG="$GDB"
@@ -28,10 +39,9 @@ fi
 
 # Install extensions into the home folder (some labs point VS Code at a
 # read-only system extensions folder, so always pass --extensions-dir)
-#   ms-vscode.cpptools                                 -> IntelliSense + debugger
-#   DivyanshuAgrawal.competitive-programming-helper    -> CPH (run test cases)
+#   ms-vscode.cpptools  -> IntelliSense + debugger
 EXTDIR="$HOME/.vscode/extensions"
-EXTENSIONS="ms-vscode.cpptools DivyanshuAgrawal.competitive-programming-helper"
+EXTENSIONS="ms-vscode.cpptools"
 if command -v code >/dev/null; then
   mkdir -p "$EXTDIR"
   INSTALLED=$(code --extensions-dir "$EXTDIR" --list-extensions 2>/dev/null)
@@ -58,7 +68,7 @@ cat > .vscode/c_cpp_properties.json <<EOF
     "name": "Linux",
     "compilerPath": "$GXX",
     "cStandard": "c17",
-    "cppStandard": "c++17",
+    "cppStandard": "c++23",
     "intelliSenseMode": "linux-gcc-x64"
   }],
   "version": 4
@@ -72,7 +82,7 @@ cat > .vscode/tasks.json <<EOF
     "label": "build",
     "type": "shell",
     "command": "$GXX",
-    "args": ["-std=c++17", "-g", "-O0", "-Wall",
+    "args": ["-std=$STD", "-g", "-O0", "-Wall",
              "-fsanitize=address,undefined", "-D_GLIBCXX_DEBUG",
              "\${file}", "-o", "\${fileDirname}/\${fileBasenameNoExtension}"],
     "group": { "kind": "build", "isDefault": true },
@@ -99,14 +109,6 @@ cat > .vscode/launch.json <<EOF
 }
 EOF
 
-# CPH compiles on its own, so give it the same flags as the 'run' function
-cat > .vscode/settings.json <<EOF
-{
-  "cph.language.cpp.Command": "$GXX",
-  "cph.language.cpp.Args": "-std=c++17 -Wall -Wextra -Wshadow -DLOCAL"
-}
-EOF
-
-echo "Done. compiler: $GXX | debugger: $DBG ($MIMODE)"
+echo "Done. compiler: $GXX ($STD) | debugger: $DBG ($MIMODE)"
 echo "Open with:  codecpp .   (in a new terminal; or: code --extensions-dir \"$EXTDIR\" .)"
 echo "Ctrl+Shift+B = build, F5 = debug (type the input in the terminal)"
